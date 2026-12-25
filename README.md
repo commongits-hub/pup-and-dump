@@ -5,7 +5,7 @@ Two meme-coin browser games.
 - **Chart Surfer**: run along a candlestick chart, collect coins, and jump the bears and gaps.
 - **Coin Mine**: tap the block, hire a crew and trigger hard forks.
 
-Play: https://commongits-hub.github.io/coin-arcade/
+Play: https://commongits-hub.github.io/pup-and-dump/
 
 ## Run locally
 
