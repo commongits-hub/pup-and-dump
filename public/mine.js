@@ -16,7 +16,7 @@ const Mine = (() => {
   const OFFLINE_RATE = 0.5;
   const GROWTH = 1.15;
 
-  let d, owner, last = 0, note = '', noteUntil = 0, amount = 1, preview = false;
+  let d, owner, last = 0, note = '', noteUntil = 0, amount = 1;
   let dropAt = Date.now() + 25000, dropEnds = 0;
   const rows = {};
 
@@ -169,9 +169,7 @@ const Mine = (() => {
 
   function crew() {
     const counts = Object.fromEntries(GEAR.map((g) => [g.crew, d.gear[g.id]]));
-    // an empty mine makes a dull preview, so the home page borrows a small crew
-    const empty = Object.values(counts).every((n) => !n);
-    Scene.setCrew(preview && empty ? { bomb: 3, frog: 2, cat: 1, penguin: 2, dog: 1, bear: 1 } : counts);
+    Scene.setCrew(counts);
   }
 
   function render() {
@@ -244,7 +242,7 @@ const Mine = (() => {
   return {
     fmt,
     total: () => d.total,
-    show(where, isPreview) { preview = isPreview; Scene.show(where, isPreview); render(); },
+    show() { Scene.show(); render(); },
     hide: () => Scene.hide(),
     walletChanged() {
       if (Save.who() !== owner) { tick(); save(); load(); }

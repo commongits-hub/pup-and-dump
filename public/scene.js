@@ -1,4 +1,4 @@
-// The cave behind Coin Mine: every piece of gear you own shows up and works here
+// The field behind Coin Mine: every piece of gear you own shows up and works here
 const Scene = (() => {
   const canvas = document.getElementById('mineCanvas');
   const ctx = canvas.getContext('2d');
@@ -14,11 +14,10 @@ const Scene = (() => {
     bear: { size: 112, speed: 14, stride: 60, cap: 3 },
   };
   const BACK = ['bear', 'cat', 'dog', 'penguin', 'frog']; // draw order, large ones behind
-  ['frog_idle', 'frog_jump', 'bricks_grey', 'terrain_stone_block_top', 'terrain_stone_block_center', 'terrain_stone_block_bottom', 'torch_on_a', 'torch_on_b',
-    'bomb', 'block_coin', 'coin_gold', 'coin_silver', 'gem_yellow', 'star'].forEach(Art.get);
+  ['frog_idle', 'frog_jump', 'background_fade_trees', 'background_fade_hills', 'terrain_grass_block_top', 'terrain_grass_block_center', 'bush', 'fence', 'grass',
+    'bomb', 'coin_gold', 'coin_silver', 'gem_yellow', 'star'].forEach(Art.get);
 
   let W = 640, k = 1, visible = false, raf = 0, last = 0, t = 0, swing = 0, nextCoin = 0;
-  let preview = false;
   let agents = [], bombs = 0, crewKey = '', fx = [];
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -78,23 +77,22 @@ const Scene = (() => {
 
   function draw() {
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    ctx.fillStyle = '#2b2a38';
+    // same sky as Chart Surfer: the pale hills are tinted by multiplying
+    ctx.fillStyle = 'rgb(108 196 255)';
     ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'multiply';
+    for (let i = 0; i * H < W; i++) Art.draw(ctx, i % 2 ? 'background_fade_hills' : 'background_fade_trees', i * H + H / 2, FLOOR + 60, H + 1);
+    ctx.globalCompositeOperation = 'source-over';
+
     const cols = Math.ceil(W / TILE) + 1;
     const x0 = (W / 2) % TILE - TILE / 2; // keep tiles centered
-    for (let x = -1; x <= cols; x++) {
-      for (let y = 0; y * TILE < FLOOR + TILE; y++) Art.draw(ctx, 'bricks_grey', x0 + x * TILE, y * TILE + TILE, TILE + 0.6);
+    for (const at of W > 520 ? [0.09, 0.91] : []) {
+      for (const dx of [-TILE, 0, TILE]) Art.draw(ctx, 'fence', W * at + dx, FLOOR + 1, TILE + 0.6);
     }
-    ctx.fillStyle = 'rgb(43 42 56 / .78)';
-    ctx.fillRect(0, 0, W, FLOOR);
-
-    const beat = (n) => Math.floor(t * n) % 2;
-    for (const at of W > 520 ? [0.2, 0.8] : [0.1, 0.9]) Art.draw(ctx, beat(6) ? 'torch_on_a' : 'torch_on_b', W * at, H * 0.56, 56);
-
+    for (const at of [0.2, 0.83]) Art.draw(ctx, 'bush', W * at, FLOOR + 1, 74);
     for (let x = -1; x <= cols; x++) {
-      Art.draw(ctx, 'terrain_stone_block_bottom', x0 + x * TILE, TILE * 0.6, TILE + 0.6);
-      Art.draw(ctx, 'terrain_stone_block_top', x0 + x * TILE, FLOOR + TILE, TILE + 0.6);
-      Art.draw(ctx, 'terrain_stone_block_center', x0 + x * TILE, FLOOR + TILE * 2, TILE + 0.6);
+      Art.draw(ctx, 'terrain_grass_block_top', x0 + x * TILE, FLOOR + TILE, TILE + 0.6);
+      Art.draw(ctx, 'terrain_grass_block_center', x0 + x * TILE, FLOOR + TILE * 2, TILE + 0.6);
     }
     for (const a of agents) {
       const p = place(a);
@@ -104,8 +102,7 @@ const Scene = (() => {
     for (let i = 0; i < bombs; i++) {
       Art.draw(ctx, 'bomb', W / 2 + 100 + (i % 3) * 30 + (i > 2 ? 15 : 0), FLOOR + 3 - (i > 2 ? 24 : 0), 40);
     }
-    // in the game itself the block is a real button on top of the canvas
-    if (preview) Art.draw(ctx, 'block_coin', W / 2, FLOOR + 1, 130);
+    // the block itself is a real button on top of the canvas
     Cast.draw(ctx, Skin.current, swing > 0 ? 'up' : 'idle', t * 6, W / 2 - 116, FLOOR + 2 - (swing > 0 ? 12 : 0), 138);
     for (const f of fx) Art.draw(ctx, f.name, f.x, f.y, f.size, { rot: f.vx ? f.rot + f.life * 5 : 0, alpha: Math.min(1, f.life * 3) });
   }
@@ -137,7 +134,7 @@ const Scene = (() => {
 
   return {
     setCrew,
-    show(where, isPreview) { preview = isPreview; where.prepend(canvas); visible = true; last = performance.now(); resize(); loop(); },
+    show() { visible = true; last = performance.now(); resize(); loop(); },
     hide() { visible = false; },
     hit() { swing = 0.12; burst('coin_silver', 2, 38); if (CALM) draw(); },
     reward() { burst('coin_gold', 14, 44); burst('star', 5, 36); },

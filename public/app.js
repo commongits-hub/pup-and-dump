@@ -3,12 +3,13 @@
   const $ = (id) => document.getElementById(id);
   const views = ['home', 'surf', 'mine'];
   let current = '';
+  let go = false; // Play on the title screen starts the run at once
 
   function records() {
     const b = Surf.best();
     const t = Mine.total();
-    $('surfRecord').textContent = b ? `Best: ${b.toLocaleString('en-US')}` : 'No score yet';
-    $('mineRecord').textContent = t >= 1 ? `Mined so far: ${Mine.fmt(t)}` : 'No coins mined yet';
+    $('surfRecord').textContent = b ? `Best ${b.toLocaleString('en-US')}` : 'Run from the bears';
+    $('mineRecord').textContent = t >= 1 ? `${Mine.fmt(t)} mined` : 'Tap and hire a crew';
   }
 
   function route() {
@@ -25,13 +26,15 @@
     document.body.dataset.view = name;
     if (name === 'home') {
       records();
-      Surf.show($('homeSurf'), true);
-      Mine.show($('homeMine'), true);
+      Surf.show($('homeStage'), true);
     }
-    if (name === 'surf') Surf.show($('surfStage'), false);
-    if (name === 'mine') Mine.show($('mineScene'), false);
+    if (name === 'surf') Surf.show($('surfStage'), false, go);
+    go = false;
+    if (name === 'mine') Mine.show();
     scrollTo(0, 0);
   }
+
+  $('playSurf').addEventListener('click', () => { go = true; });
 
   /* ---------- Sound ---------- */
   const soundLabel = () => {

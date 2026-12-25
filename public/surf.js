@@ -17,9 +17,13 @@ const Surf = (() => {
   const FAINT = 1.1;      // seconds the last fall plays before the results
   // shouted at these combo lengths
   const CHEERS = { 8: 'Much wow!', 16: 'Such gains!', 24: 'Very profit!', 32: 'To the moon!' };
-  const INK = '#2b2a38';
-  const UP = '#1fa35b';
-  const DOWN = '#e5383b';
+  const INK = '#1d2142';
+  const UP = '#23b566';
+  const DOWN = '#f04a4d';
+  // sky color by market mood
+  const SKY = [108, 196, 255];
+  const SKY_BULL = [140, 232, 196];
+  const SKY_BEAR = [196, 128, 178];
   const BIOMES = ['hills', 'trees', 'mushrooms', 'desert'].map((b) => 'background_fade_' + b);
   [...BIOMES, 'slime_spike_walk_a', 'slime_spike_walk_b', 'bee_a', 'bee_b', 'coin_silver', 'coin_gold', 'gem_blue', 'star', 'brick_grey',
     'hud_heart', 'hud_heart_empty'].forEach(Art.get);
@@ -27,6 +31,7 @@ const Surf = (() => {
   let W = 800, viewH = H, offY = 0, k = 1, px = 170;
   let s = null;
   let mode = 'demo';      // demo | play | pause | faint | over
+  let preview = false;
   let raf = 0, last = 0, held = false, visible = false, newsTimer = 0;
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -307,13 +312,14 @@ const Surf = (() => {
     bull: ['To the moon! Gold coins are worth double', 'bull'],
     bear: ['Bear market! Jump the bears and mind the gaps', 'bear'],
     gem: ['Diamond hands! Nothing can hurt you', 'gem'],
+    hint: ['Space or tap to jump, twice for a double jump', 'hint'],
   };
   function showNews(kind) {
     const el = $('surfNews');
     [el.textContent] = NEWS[kind];
     el.className = 'news on ' + NEWS[kind][1];
     clearTimeout(newsTimer);
-    newsTimer = setTimeout(() => el.classList.remove('on'), 2400);
+    newsTimer = setTimeout(() => el.classList.remove('on'), kind === 'hint' ? 4000 : 2400);
   }
 
   /* ---------- Drawing ---------- */
@@ -330,29 +336,33 @@ const Surf = (() => {
     viewH = r.height / scale;
     offY = (viewH - H) * 0.55;
     px = Math.min(210, W * 0.24);
+    if (preview) {
+      // title screen: run low and to the right, clear of the name
+      offY = viewH - H + 50;
+      px = W * 0.78;
+    }
     if (s) { fill(); draw(); }
   }
 
   const price = (y) => '$' + (Math.round((H - y) * 20) * 10).toLocaleString('en-US');
 
   function drawBackground() {
-    ctx.fillStyle = '#fff';
+    const to = s.mood > 0 ? SKY_BULL : SKY_BEAR;
+    const sky = SKY.map((v, i) => Math.round(v + (to[i] - v) * Math.abs(s.mood)));
+    ctx.fillStyle = `rgb(${sky.join()})`;
     ctx.fillRect(0, 0, W, viewH);
+    // the hills are pale on white, so multiplying tints them with the sky
+    ctx.globalCompositeOperation = 'multiply';
     const size = Math.max(H, viewH * 0.85);
     const shift = s.x * 0.2;
     for (let i = Math.floor(shift / size); i * size - shift < W; i++) {
       Art.draw(ctx, BIOMES[Math.floor(i / 2) % BIOMES.length], i * size - shift + size / 2, viewH, size + 1);
     }
-    if (Math.abs(s.mood) > 0.02) {
-      ctx.globalAlpha = Math.abs(s.mood) * 0.13;
-      ctx.fillStyle = s.mood > 0 ? UP : DOWN;
-      ctx.fillRect(0, 0, W, viewH);
-      ctx.globalAlpha = 1;
-    }
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   function drawAxis() {
-    ctx.strokeStyle = 'rgb(43 42 56 / .1)';
+    ctx.strokeStyle = 'rgb(255 255 255 / .3)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     const from = -Math.floor(offY / 60) * 60;
@@ -362,12 +372,13 @@ const Surf = (() => {
   }
 
   function drawPrices() {
-    ctx.font = '600 11px "IBM Plex Sans", sans-serif';
+    if (preview) return;
+    ctx.font = '800 11px Nunito, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = 'rgb(255 255 255 / .85)';
     ctx.fillRect(W - 62, -offY, 62, viewH);
-    ctx.fillStyle = 'rgb(43 42 56 / .75)';
+    ctx.fillStyle = 'rgb(29 33 66 / .75)';
     // the live price is the candle under your feet
     const c = at(worldX());
     for (let y = 120; y < H; y += 60) if (!c || Math.abs(y - c.top) > 18) ctx.fillText(price(y), W - 8, y);
@@ -400,8 +411,10 @@ const Surf = (() => {
     ctx.lineTo(mid, y + h + c.wickDown * grow);
     ctx.stroke();
     ctx.fillStyle = c.up ? UP : DOWN;
-    ctx.fillRect(x, y, BODY, h);
-    ctx.strokeRect(x, y, BODY, h);
+    ctx.beginPath();
+    ctx.roundRect(x, y, BODY, h, Math.min(7, h / 2));
+    ctx.fill();
+    ctx.stroke();
     if (grow < 1) return;
     const beat = Math.floor(s.t * 5) % 2 ? 'a' : 'b';
     if (c.foe === 'slime') Art.draw(ctx, 'slime_spike_walk_' + beat, mid, c.top, 38);
@@ -454,12 +467,12 @@ const Surf = (() => {
       const alpha = Math.min(1, f.life * 3);
       if (f.text) {
         ctx.globalAlpha = alpha;
-        ctx.font = `${f.big ? 26 : 15}px "Bowlby One", sans-serif`;
+        ctx.font = `${f.big ? 26 : 15}px "Lilita One", sans-serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = f.big ? 6 : 4;
         ctx.strokeStyle = '#fff';
         ctx.fillStyle = INK;
-        const x = f.big ? Math.max(px, 110) : f.x - cam;
+        const x = f.big ? Math.min(W - 100, Math.max(px, 110)) : f.x - cam;
         const y = f.big ? s.y - TALL - 34 : f.y;
         ctx.strokeText(f.text, x, y);
         ctx.fillText(f.text, x, y);
@@ -545,6 +558,7 @@ const Surf = (() => {
     canvas.focus({ preventScroll: true });
     last = performance.now();
     Sfx.play('select');
+    if (!best() && !s.x) showNews('hint');
     loop();
   }
 
@@ -609,7 +623,7 @@ const Surf = (() => {
   $('skinPicker').append(...Skin.list.map((name) => {
     const wrap = document.createElement('label');
     const input = document.createElement('input');
-    const img = new Image(72, 72);
+    const img = new Image(76, 76);
     const tag = document.createElement('span');
     input.type = 'radio';
     input.name = 'skin';
@@ -648,15 +662,20 @@ const Surf = (() => {
   return {
     best,
     pause,
-    // The same canvas serves the home page preview and the game itself
-    show(where, preview) {
+    // The same canvas and character picker serve the title screen and the game itself.
+    // go: skip the start card and play right away
+    show(where, isPreview, go) {
       visible = true;
+      preview = isPreview;
+      if (preview) $('homeCast').append($('skinPicker'));
+      else $('surfStart').before($('skinPicker'));
       where.prepend(canvas);
       canvas.tabIndex = preview ? -1 : 0;
       canvas.toggleAttribute('inert', preview);
       if (mode === 'pause' && !preview) resize();
       else if (mode !== 'pause') demo();
       else { mode = 'over'; demo(); }
+      if (go) start();
     },
     hide() { pause(); visible = false; },
     // if the wallet changes mid-run, keep the run and apply perks from the next one

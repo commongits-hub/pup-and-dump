@@ -1,4 +1,4 @@
-# Coin Arcade
+# Pup & Dump
 
 Two meme-coin browser games.
 

@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Arcade</title>
-<meta name="claude:search" content="Coin Arcade: two playable meme-coin browser games. Chart Surfer is an endless runner where a dog, cat or penguin jumps along a candlestick chart, dodging bears and gaps. Coin Mine is an idle clicker where you tap a block and hire a crew of animals. Yellow header, bold outlined cartoon sprites.">
-<meta name="description" content="Chart Surfer and Coin Mine: two meme-coin mini-games with optional wallet connect">
-<link rel="icon" type="image/png" href="assets/kenney/coin_gold.png">
+<title>Pup &amp; Dump</title>
+<meta name="claude:search" content="Pup &amp; Dump: two playable meme-coin browser games. Chart Surfer is an endless runner where a dog, cat or penguin jumps along a candlestick chart, dodging bears and gaps. Coin Mine is an idle clicker where you tap a block and hire a crew of animals. Bright sky-blue cartoon look with a full-screen title scene.">
+<meta name="description" content="Run a chart with a dog, a cat or a penguin, and jump the bears. Two free meme-coin browser games.">
+<link rel="icon" type="image/png" href="assets/cast/dog_portrait.png">
+<meta name="theme-color" content="#6cc4ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#home"><img src="assets/kenney/coin_gold.png" alt="" width="44" height="44">Coin Arcade</a>
+  <a class="logo" href="#home"><img src="assets/cast/dog_portrait.png" alt="" width="44" height="44">Pup &amp; Dump</a>
   <nav aria-label="Games">
     <a href="#surf">Chart Surfer</a>
     <a href="#mine">Coin Mine</a>
@@ -26,21 +27,20 @@
 </header>
 
 <main>
-  <section id="home" class="view" aria-label="Choose a game">
-    <a class="panel" href="#surf">
-      <span class="live" id="homeSurf"></span>
-      <span class="bar">
-        <span class="about"><strong>Chart Surfer</strong><span>Run the chart, jump the bears.</span><span class="record" id="surfRecord"></span></span>
-        <span class="btn play">Play</span>
-      </span>
-    </a>
-    <a class="panel" href="#mine">
-      <span class="live" id="homeMine"></span>
-      <span class="bar">
-        <span class="about"><strong>Coin Mine</strong><span>Tap the block, hire the pack.</span><span class="record" id="mineRecord"></span></span>
-        <span class="btn play">Play</span>
-      </span>
-    </a>
+  <section id="home" class="view" aria-label="Title screen">
+    <div class="title" id="homeStage">
+      <div class="name">
+        <h1><span>Pup</span> <span>&amp;</span> <span>Dump</span></h1>
+        <p>One dog, one chart, too many bears.</p>
+      </div>
+    </div>
+    <div class="dock">
+      <div id="homeCast"></div>
+      <div class="modes">
+        <a class="btn primary" id="playSurf" href="#surf">Play Chart Surfer<small id="surfRecord"></small></a>
+        <a class="btn" href="#mine">Coin Mine<small id="mineRecord"></small></a>
+      </div>
+    </div>
   </section>
 
   <section id="surf" class="view" aria-label="Chart Surfer" hidden>
@@ -57,7 +57,7 @@
           <h1 id="surfTitle"></h1>
           <p id="surfText"></p>
           <dl id="surfStats"></dl>
-          <fieldset id="skinPicker"><legend>Character</legend></fieldset>
+          <fieldset id="skinPicker"><legend>Pick your runner</legend></fieldset>
           <button class="btn primary" id="surfStart" type="button"></button>
         </div>
       </div>
