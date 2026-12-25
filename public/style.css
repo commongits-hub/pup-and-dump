@@ -203,6 +203,19 @@ dialog h2 { font-size: 30px; }
   .dock { padding-block: 8px; }
   #skinPicker img { width: 44px; height: 44px; }
   .modes .btn { min-height: 60px; }
+  .card { padding: 12px 24px 16px; }
+  .card h1 { font-size: 26px; }
+  .card p { margin-top: 4px; font-size: 15px; line-height: 1.35; }
+  .card dl { margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .card dl div { padding: 2px 0; }
+  .card #skinPicker { margin-top: 8px; }
+  .card #skinPicker legend { display: none; }
+  .card .btn { margin-top: 10px; min-height: 46px; }
+}
+@media (max-width: 380px) {
+  .logo { font-size: 20px; gap: 4px; }
+  .logo img { width: 36px; height: 36px; }
+  .top .btn { padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
