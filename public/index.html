@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Arcade</title>
+<meta name="claude:search" content="Coin Arcade: two playable meme-coin browser games. Chart Surfer is an endless runner where a dog, cat or penguin jumps along a candlestick chart, dodging bears and gaps. Coin Mine is an idle clicker where you tap a block and hire a crew of animals. Yellow header, bold outlined cartoon sprites.">
+<meta name="description" content="Chart Surfer and Coin Mine: two meme-coin mini-games with optional wallet connect">
+<link rel="icon" type="image/png" href="assets/kenney/coin_gold.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#home"><img src="assets/kenney/coin_gold.png" alt="" width="44" height="44">Coin Arcade</a>
+  <nav aria-label="Games">
+    <a href="#surf">Chart Surfer</a>
+    <a href="#mine">Coin Mine</a>
+  </nav>
+  <div class="tools">
+    <button class="btn quiet" id="soundBtn" type="button"></button>
+    <button class="btn" id="walletBtn" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="view" aria-label="Choose a game">
+    <a class="panel" href="#surf">
+      <span class="live" id="homeSurf"></span>
+      <span class="bar">
+        <span class="about"><strong>Chart Surfer</strong><span>Run the chart, jump the bears.</span><span class="record" id="surfRecord"></span></span>
+        <span class="btn play">Play</span>
+      </span>
+    </a>
+    <a class="panel" href="#mine">
+      <span class="live" id="homeMine"></span>
+      <span class="bar">
+        <span class="about"><strong>Coin Mine</strong><span>Tap the block, hire the pack.</span><span class="record" id="mineRecord"></span></span>
+        <span class="btn play">Play</span>
+      </span>
+    </a>
+  </section>
+
+  <section id="surf" class="view" aria-label="Chart Surfer" hidden>
+    <div class="stage" id="surfStage">
+      <canvas id="surfCanvas" tabindex="0" aria-label="Chart Surfer game. Press Space to jump"></canvas>
+      <div class="hud" id="surfHud" hidden>
+        <div id="surfHearts" role="img"></div>
+        <div class="score"><output id="surfScore">0</output><span id="surfCombo" hidden></span></div>
+        <button class="btn" id="surfPause" type="button" disabled>Pause</button>
+      </div>
+      <div class="news" id="surfNews" role="status"></div>
+      <div class="overlay" id="surfOverlay">
+        <div class="card">
+          <h1 id="surfTitle"></h1>
+          <p id="surfText"></p>
+          <dl id="surfStats"></dl>
+          <fieldset id="skinPicker"><legend>Character</legend></fieldset>
+          <button class="btn primary" id="surfStart" type="button"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mine" class="view" aria-label="Coin Mine" hidden>
+    <div class="scene" id="mineScene">
+      <canvas id="mineCanvas" aria-hidden="true"></canvas>
+      <div class="purse">
+        <h1><span id="mineCoins">0</span> <small>coins</small></h1>
+        <p id="mineRate"></p>
+      </div>
+      <button class="drop" id="mineDrop" type="button" aria-label="Catch the airdrop" hidden><img src="assets/kenney/gem_yellow.png" alt="" draggable="false"></button>
+      <div class="tap" id="mineTap">
+        <button id="mineBtn" type="button" aria-label="Mine the block">
+          <img class="idle" src="assets/kenney/block_coin.png" alt="" draggable="false">
+          <img class="hit" src="assets/kenney/block_coin_active.png" alt="" draggable="false">
+        </button>
+      </div>
+      <div class="goal">
+        <div class="progress" id="mineProgress"></div>
+        <p id="mineBlock" role="status"></p>
+      </div>
+    </div>
+    <div class="shop">
+      <div class="shop-head">
+        <h2>Crew</h2>
+        <fieldset id="mineAmount" aria-label="How many to buy">
+          <label><input type="radio" name="amount" value="1" checked><span>1</span></label>
+          <label><input type="radio" name="amount" value="10"><span>10</span></label>
+          <label><input type="radio" name="amount" value="max"><span>Max</span></label>
+        </fieldset>
+      </div>
+      <ul id="mineShop"></ul>
+      <div class="fork">
+        <div><strong>Hard fork</strong><span id="forkText"></span></div>
+        <button class="btn" id="forkBtn" type="button">Hard fork</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Characters by <a href="https://opengameart.org/node/48447" target="_blank" rel="noopener noreferrer">pzUH</a> and <a href="https://opengameart.org/content/cute-penguin-character" target="_blank" rel="noopener noreferrer">Segel2D</a>, other art and sound by <a href="https://kenney.nl/assets/new-platformer-pack" target="_blank" rel="noopener noreferrer">Kenney</a> (all CC0). No wallet needed to play.</footer>
+
+<dialog id="walletDialog" aria-labelledby="walletTitle">
+  <h2 id="walletTitle">Wallet</h2>
+  <div id="walletBody"></div>
+  <p class="error" id="walletError" role="alert"></p>
+  <button class="btn" id="walletClose" type="button">Close</button>
+</dialog>
+
+<dialog id="forkDialog" aria-labelledby="forkTitle">
+  <h2 id="forkTitle">Hard fork?</h2>
+  <p>You lose all coins and gear, and permanently gain +50% base output.</p>
+  <div class="row"><button class="btn primary" id="forkYes" type="button">Hard fork</button><button class="btn" id="forkNo" type="button">Cancel</button></div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="wallet.js"></script>
+<script src="assets.js"></script>
+<script src="surf.js"></script>
+<script src="scene.js"></script>
+<script src="mine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
